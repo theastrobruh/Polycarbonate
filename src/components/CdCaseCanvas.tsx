@@ -36,6 +36,7 @@ interface CdCaseCanvasProps {
   cameraRequestTick: number;
   onPartClick: (part: 'lid' | 'disc' | 'booklet') => void;
   onRegisterSnapshotFn?: (fn: (() => string | null) | null) => void;
+  getAudioEnergy?: () => number;
 }
 
 const CAMERA_PRESETS: Record<
@@ -220,6 +221,7 @@ export function CdCaseCanvas({
   cameraRequestTick,
   onPartClick,
   onRegisterSnapshotFn,
+  getAudioEnergy,
 }: CdCaseCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -589,7 +591,7 @@ export function CdCaseCanvas({
       const tSec = currentNow * 0.001;
 
       // Audio-reactive Loop Neon FX
-      const energy = s.isPlaying ? getAudioEnergy() : 0;
+      const energy = s.isPlaying ? (getAudioEnergy?.() ?? 0) : 0;
       const targetNeonOpacity = s.isPlaying ? 0.24 + energy * 0.72 : 0;
       neonRingMat.opacity += (targetNeonOpacity - neonRingMat.opacity) * Math.min(1, delta * 10);
       neonRing.visible = neonRingMat.opacity > 0.005;

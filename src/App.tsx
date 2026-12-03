@@ -853,6 +853,7 @@ export default function App() {
           onRegisterSnapshotFn={(fn) => {
             snapshotFnRef.current = fn;
           }}
+          getAudioEnergy={() => audioEngineRef.current?.getAudioEnergy() ?? 0}
         />
       </main>
 
