@@ -27,6 +27,7 @@ export interface CdCaseRig {
   bdHeaderBadgeMaterial: THREE.MeshStandardMaterial;
   frontCoverMaterial: THREE.MeshStandardMaterial;
   innerBookletMaterial: THREE.MeshStandardMaterial;
+  innerBookletRightMaterial: THREE.MeshStandardMaterial;
   backInlayMaterial: THREE.MeshStandardMaterial;
   spineMaterial: THREE.MeshStandardMaterial;
   discTopCoreMaterial: THREE.MeshPhysicalMaterial;
@@ -313,6 +314,15 @@ export function buildCdCaseRig(options: {
     })
   );
   const innerBookletMaterial = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.82,
+      metalness: 0.0,
+      envMapIntensity: 0.28,
+      side: THREE.FrontSide,
+    })
+  );
+  const innerBookletRightMaterial = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.82,
@@ -719,7 +729,7 @@ export function buildCdCaseRig(options: {
   bookletFrontInsideMesh.rotation.y = Math.PI;
   bookletPivot.add(bookletFrontInsideMesh);
 
-  const bookletBackPageMesh = new THREE.Mesh(bookletCoverGeo, innerBookletMaterial);
+  const bookletBackPageMesh = new THREE.Mesh(bookletCoverGeo, innerBookletRightMaterial);
   bookletBackPageMesh.position.set(bookletSpineX + bookletW / 2, 0, -0.004);
   bookletBackPageMesh.rotation.y = Math.PI;
   bookletBackPageMesh.userData.interactivePart = 'booklet';
@@ -1064,6 +1074,7 @@ export function buildCdCaseRig(options: {
     bdHeaderBadgeMaterial,
     frontCoverMaterial,
     innerBookletMaterial,
+    innerBookletRightMaterial,
     backInlayMaterial,
     spineMaterial,
     discTopCoreMaterial,

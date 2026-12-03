@@ -765,7 +765,16 @@ export function CdCaseCanvas({
         customArtwork,
         maxAniso,
         state.caseFormat,
-        customInsideImg
+        customInsideImg,
+        'left'
+      );
+      const innerRight = createInnerBookletTexture(
+        album,
+        customArtwork,
+        maxAniso,
+        state.caseFormat,
+        null,
+        'right'
       );
       const back = createBackInlayTexture(
         album,
@@ -797,6 +806,9 @@ export function CdCaseCanvas({
 
       h.rig.innerBookletMaterial.map = inner;
       h.rig.innerBookletMaterial.needsUpdate = true;
+
+      h.rig.innerBookletRightMaterial.map = innerRight;
+      h.rig.innerBookletRightMaterial.needsUpdate = true;
 
       h.rig.backInlayMaterial.map = back;
       h.rig.backInlayMaterial.needsUpdate = true;

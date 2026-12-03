@@ -1374,7 +1374,8 @@ export function createInnerBookletTexture(
   custom: CustomArtworkState,
   maxAnisotropy: number,
   caseFormat: CaseFormat = album.caseFormat,
-  customInsideImg: HTMLImageElement | null = null
+  customInsideImg: HTMLImageElement | null = null,
+  page: 'left' | 'right' = 'left'
 ): THREE.CanvasTexture {
   const isDvd = caseFormat === 'dvd';
   const isBd = caseFormat === 'bluray';
@@ -1385,7 +1386,7 @@ export function createInnerBookletTexture(
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  if (customInsideImg) {
+  if (page === 'left' && customInsideImg) {
     const imgRatio = customInsideImg.width / customInsideImg.height;
     const targetRatio = w / h;
     let sx = 0,
@@ -1417,9 +1418,66 @@ export function createInnerBookletTexture(
 
   const title = custom.title.trim() || album.title;
   const artist = custom.artist.trim() || album.artist;
+  const year = custom.year.trim() || album.year;
+  const label = custom.label.trim() || album.label;
 
   ctx.fillStyle = album.accentColor;
   ctx.fillRect(88, 92, 72, 6);
+
+  if (page === 'right') {
+    ctx.font = '600 18px "JetBrains Mono", monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText('EDITION DETAILS & LINER NOTES', 88, 134);
+
+    ctx.fillStyle = fg;
+    const rightTitleH = fitAndDrawTitle(ctx, title, 88, 182, w - 176, 36, 26, 1.1, 2);
+
+    const metaY = 182 + rightTitleH + 46;
+    const metaItems: [string, string][] = [
+      ['ARTIST', artist],
+      ['LABEL', label],
+      ['YEAR', year],
+      ['GENRE', album.genre],
+      ['CATALOG', album.catalogNo],
+      ['TEMPO', `${album.bpm} BPM`],
+    ];
+
+    metaItems.forEach(([k, v], idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const mx = 88 + col * 430;
+      const my = metaY + row * 72;
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      ctx.fillStyle = muted;
+      ctx.fillText(k, mx, my);
+      ctx.font = '500 22px "DM Sans", sans-serif';
+      ctx.fillStyle = fg;
+      ctx.fillText(truncateText(ctx, v, 390), mx, my + 28);
+    });
+
+    const notesY = metaY + 250;
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)';
+    ctx.beginPath();
+    ctx.moveTo(88, notesY - 24);
+    ctx.lineTo(w - 88, notesY - 24);
+    ctx.stroke();
+
+    ctx.font = '600 17px "JetBrains Mono", monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText('LINER NOTES', 88, notesY + 8);
+    ctx.font = '400 21px "DM Sans", sans-serif';
+    ctx.fillStyle = fg;
+    wrapText(ctx, album.linerNote, 88, notesY + 46, w - 176, 32, 6);
+
+    ctx.font = '600 17px "JetBrains Mono", monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText('CREDITS', 88, h - 160);
+    ctx.font = '400 19px "DM Sans", sans-serif';
+    ctx.fillStyle = muted;
+    wrapText(ctx, album.credits, 88, h - 126, w - 176, 28, 3);
+
+    return applyTextureDefaults(new THREE.CanvasTexture(canvas), maxAnisotropy, true);
+  }
 
   ctx.fillStyle = fg;
   const usedTitleH = fitAndDrawTitle(ctx, title, 88, 152, w - 176, 40, 28, 1.1, 2);
