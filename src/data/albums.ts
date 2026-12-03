@@ -137,7 +137,7 @@ export const ALBUM_PRESETS: AlbumPreset[] = [
     discType: 'standard',
     caseFormat: 'jewel',
     defaultCaseFinish: 'clear',
-    defaultTrayFinish: 'clear',
+    defaultTrayFinish: 'charcoal',
     defaultDiscFinish: 'silver',
     coverImageUrl: './assets/disks/singles/theastrobruh%20-%20Thinking%20on%20%C3%9C%20~/MAIN_CD.jpg',
     discImageUrl: './assets/disks/singles/theastrobruh%20-%20Thinking%20on%20%C3%9C%20~/DISK_ART.jpg',
