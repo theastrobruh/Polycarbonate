@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle header logo optical sheen & spinning emblem loop */
+@keyframes logo-disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes logo-optical-sheen {
+  0%,
+  55% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.logo-disc-loop {
+  animation: logo-disc-spin 11s linear infinite;
+}
+
+.logo-sheen-dark {
+  background-image: linear-gradient(
+    110deg,
+    #f4f4f5 0%,
+    #f4f4f5 38%,
+    #ffffff 48%,
+    #bae6fd 52%,
+    #f4f4f5 62%,
+    #f4f4f5 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: logo-optical-sheen 6.5s ease-in-out infinite;
+}
+
+.logo-sheen-light {
+  background-image: linear-gradient(
+    110deg,
+    #18181b 0%,
+    #18181b 38%,
+    #52525b 48%,
+    #0284c7 52%,
+    #18181b 62%,
+    #18181b 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: logo-optical-sheen 6.5s ease-in-out infinite;
+}
+
+/* Photoshop-style transparency checkerboard for Transparent PNG mode */
+.bg-photoshop-checker {
+  background-color: #d4d7dc;
+  background-image:
+    linear-gradient(45deg, #b6bac2 25%, transparent 25%),
+    linear-gradient(-45deg, #b6bac2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #b6bac2 75%),
+    linear-gradient(-45deg, transparent 75%, #b6bac2 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+/* Subtle thin scrollbar for side studio panels */
+.studio-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+/* Custom hairline range slider for studio HUD */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(128, 128, 140, 0.32);
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: currentColor;
+  margin-top: -5px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].studio-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+input[type="range"].studio-slider:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
