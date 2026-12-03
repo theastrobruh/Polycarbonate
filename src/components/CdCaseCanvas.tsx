@@ -383,6 +383,20 @@ export function CdCaseCanvas({
     rig.bdHeaderBadgeMaterial.needsUpdate = true;
     rig.contactShadow.visible = envTheme.shadowOpacity > 0;
     (rig.contactShadow.material as THREE.MeshBasicMaterial).opacity = envTheme.shadowOpacity;
+
+    // Audio-reactive Neon FX ring around the spinning disc
+    const neonRingGeo = new THREE.RingGeometry(1.22, 1.31, 96);
+    const neonRingMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(albumRef.current.accentColor),
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const neonRing = new THREE.Mesh(neonRingGeo, neonRingMat);
+    neonRing.position.set(0, 0, -0.008);
+    rig.discPivot.add(neonRing);
     scene.add(rig.root);
 
     if (!isSoftwareGl) {
@@ -530,11 +544,15 @@ export function CdCaseCanvas({
 
       // Extra Z arc during 90-degree flip midpoint so disc rim stays strictly in front of tray & spindle
       const flipArc = Math.sin(Math.min(Math.PI, Math.max(0, springs.discFlip.value))) * 0.42;
-      rig.discPivot.position.set(
-        springs.discX.value,
-        springs.discY.value,
-        springs.discZ.value + flipArc
-      );
+      if (s.discOnly) {
+        rig.discPivot.position.set(0, 0, 0);
+      } else {
+        rig.discPivot.position.set(
+          springs.discX.value,
+          springs.discY.value,
+          springs.discZ.value + flipArc
+        );
+      }
       rig.discPivot.rotation.y = springs.discFlip.value;
 
       // Lid must wait for both disc and booklet to fully seat/fold before closing past -1.05 rad
@@ -569,6 +587,20 @@ export function CdCaseCanvas({
 
       // 4. Gentle Studio Levitation & Micro-Tilt when Active
       const tSec = currentNow * 0.001;
+
+      // Audio-reactive Loop Neon FX
+      const energy = s.isPlaying ? getAudioEnergy() : 0;
+      const targetNeonOpacity = s.isPlaying ? 0.24 + energy * 0.72 : 0;
+      neonRingMat.opacity += (targetNeonOpacity - neonRingMat.opacity) * Math.min(1, delta * 10);
+      neonRing.visible = neonRingMat.opacity > 0.005;
+      if (neonRing.visible) {
+        neonRingMat.color
+          .set(albumRef.current.accentColor)
+          .lerp(new THREE.Color(albumRef.current.secondaryColor), 0.5 + 0.5 * Math.sin(tSec * 2.2));
+        const neonScale = 1 + energy * 0.085 + (s.isPlaying ? Math.sin(tSec * 4.5) * 0.012 : 0);
+        neonRing.scale.set(neonScale, neonScale, 1);
+        neonRing.rotation.z += delta * (1.2 + energy * 4.0);
+      }
       const bobTarget = s.isPlaying && !prefersReducedMotion ? Math.sin(tSec * 1.65) * 0.036 : 0;
       const swayZTarget = s.isPlaying && !prefersReducedMotion ? Math.cos(tSec * 1.15) * 0.014 : 0;
       const swayXTarget = s.isPlaying && !prefersReducedMotion ? Math.sin(tSec * 0.9) * 0.01 : 0;
@@ -856,13 +888,15 @@ export function CdCaseCanvas({
     };
   }, [album, customArtwork, state.discFinish, state.discType, state.caseFormat]);
 
+  const isTransparentEnv = state.environment === 'transparent';
+
   useEffect(() => {
     const h = sceneHandlesRef.current;
     if (!h) return;
 
     h.rig.applyFormatAndDiscType(state.caseFormat, state.discType);
 
-    const alphaSafeFallback = h.isSoftwareGl || state.environment === 'transparent';
+    const alphaSafeFallback = h.isSoftwareGl || isTransparentEnv;
     const caseProps = getCaseFinishProps(state.caseFinish, alphaSafeFallback);
 
     h.rig.plasticWindowMaterial.color.setHex(caseProps.windowColor);
@@ -938,8 +972,23 @@ export function CdCaseCanvas({
     state.discFinish,
     state.discType,
     state.caseFormat,
-    state.environment,
+    isTransparentEnv,
   ]);
+
+  useEffect(() => {
+    const h = sceneHandlesRef.current;
+    if (!h) return;
+    const envTheme = ENVIRONMENT_THEMES[state.environment];
+    h.scene.background = envTheme.bg !== null ? new THREE.Color(envTheme.bg) : null;
+    if (envTheme.fog !== null) {
+      h.scene.fog = new THREE.FogExp2(envTheme.fog, 0.015);
+    } else {
+      h.scene.fog = null;
+    }
+    h.rig.contactShadow.visible = envTheme.shadowOpacity > 0;
+    (h.rig.contactShadow.material as THREE.MeshBasicMaterial).opacity = envTheme.shadowOpacity;
+    h.wakeLoop();
+  }, [state.environment]);
 
   useEffect(() => {
     const h = sceneHandlesRef.current;
@@ -949,11 +998,30 @@ export function CdCaseCanvas({
   }, [state.cameraPreset, state.caseFormat, drawerOpen, cameraRequestTick]);
 
   useEffect(() => {
+    const h = sceneHandlesRef.current;
+    if (!h) return;
+    if (state.discOnly) {
+      h.rig.root.children.forEach((child) => {
+        if (child !== h.rig.discPivot && child !== h.rig.contactShadow) {
+          child.visible = false;
+        }
+      });
+    } else {
+      h.rig.root.children.forEach((child) => {
+        child.visible = true;
+      });
+      h.rig.applyFormatAndDiscType(state.caseFormat, state.discType);
+    }
+    h.wakeLoop();
+  }, [state.discOnly, state.caseFormat, state.discType]);
+
+  useEffect(() => {
     sceneHandlesRef.current?.wakeLoop();
   }, [
     state.lidOpen,
     state.discEjected,
     state.discFlipped,
+    state.discOnly,
     state.bookletOpen,
     state.isPlaying,
     state.spinSpeed,

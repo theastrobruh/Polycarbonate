@@ -87,6 +87,7 @@ export interface CaseInteractionState {
   lidOpen: boolean;
   discEjected: boolean;
   discFlipped: boolean;
+  discOnly: boolean;
   bookletOpen: boolean;
   isPlaying: boolean;
   spinSpeed: number;

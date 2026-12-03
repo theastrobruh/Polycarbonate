@@ -130,6 +130,7 @@ export default function App() {
     lidOpen: false,
     discEjected: false,
     discFlipped: false,
+    discOnly: false,
     bookletOpen: false,
     isPlaying: false,
     spinSpeed: 1.0,
@@ -347,10 +348,15 @@ export default function App() {
         lidOpen: true,
         discEjected: true,
         discFlipped: nextFlip,
-        cameraPreset: 'disc',
       };
     });
-    setCameraRequestTick((t) => t + 1);
+  }, []);
+
+  const handleToggleDiscOnly = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      discOnly: !prev.discOnly,
+    }));
   }, []);
 
   const handleToggleBooklet = useCallback(() => {
@@ -763,6 +769,23 @@ export default function App() {
               );
             })}
           </nav>
+
+          {/* Disc Only Mode Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleDiscOnly}
+            title="Solo CD girando sin carátula"
+            className={`h-8 sm:h-9 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl border text-[11px] font-medium transition-all duration-200 active:scale-[0.96] cursor-pointer ${
+              state.discOnly
+                ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300'
+                : isLightUi
+                  ? 'bg-white/85 border-zinc-900/12 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+                  : 'bg-[#121622]/92 border-white/12 text-zinc-300 hover:text-white hover:border-white/25'
+            }`}
+          >
+            <Disc3 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{state.discOnly ? 'Show Case' : 'Disc Only'}</span>
+          </button>
 
           {/* Welcome Guide Trigger */}
           <button
