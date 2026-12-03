@@ -34,6 +34,7 @@ export class CdAudioEngine {
   private audioEl: HTMLAudioElement | null = null;
   private mediaSource: MediaElementAudioSourceNode | null = null;
   private customUrl: string | null = null;
+  private playbackToken = 0;
 
   private ensureContext(): AudioContext {
     if (!this.ctx) {
@@ -229,7 +230,11 @@ export class CdAudioEngine {
   public startPlayback(album: AlbumPreset, customAudioUrl: string | null) {
     this.stopPlayback();
     this.ensureContext();
+    if (this.ctx?.state === 'suspended') {
+      void this.ctx.resume();
+    }
     this.currentAlbum = album;
+    const token = ++this.playbackToken;
 
     if (customAudioUrl) {
       this.customUrl = customAudioUrl;
@@ -241,7 +246,9 @@ export class CdAudioEngine {
         this.mediaSource.connect(this.masterGain!);
       }
       const fallbackToSynth = () => {
-        if (this.customUrl !== customAudioUrl || this.isPlayingSynth) return;
+        if (token !== this.playbackToken || this.customUrl !== customAudioUrl || this.isPlayingSynth) {
+          return;
+        }
         this.customUrl = null;
         this.isPlayingSynth = true;
         this.stepIndex = 0;
@@ -250,6 +257,7 @@ export class CdAudioEngine {
       };
       this.audioEl.onerror = fallbackToSynth;
       this.audioEl.src = customAudioUrl;
+      this.audioEl.currentTime = 0;
       this.audioEl.play().catch(fallbackToSynth);
       return;
     }
@@ -434,14 +442,17 @@ export class CdAudioEngine {
   }
 
   public stopPlayback() {
+    this.playbackToken++;
     this.isPlayingSynth = false;
     if (this.synthTimer !== null) {
       clearTimeout(this.synthTimer);
       this.synthTimer = null;
     }
     if (this.audioEl) {
+      this.audioEl.onerror = null;
       this.audioEl.pause();
     }
+    this.customUrl = null;
   }
 
   public getAudioEnergy(): number {

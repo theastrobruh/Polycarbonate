@@ -745,7 +745,9 @@ export function CdCaseCanvas({
 
     const applyTextures = (
       customImg: HTMLImageElement | null,
-      customDiscImg: HTMLImageElement | null
+      customDiscImg: HTMLImageElement | null,
+      customBackImg: HTMLImageElement | null,
+      customInsideImg: HTMLImageElement | null
     ) => {
       if (cancelled) return;
       const old = h.textures;
@@ -762,14 +764,16 @@ export function CdCaseCanvas({
         album,
         customArtwork,
         maxAniso,
-        state.caseFormat
+        state.caseFormat,
+        customInsideImg
       );
       const back = createBackInlayTexture(
         album,
         customArtwork,
         maxAniso,
         state.caseFormat,
-        state.discType
+        state.discType,
+        customBackImg
       );
       const spine = createSpineTexture(
         album,
@@ -829,8 +833,10 @@ export function CdCaseCanvas({
     Promise.all([
       loadOptionalImage(customArtwork.coverImageUrl),
       loadOptionalImage(customArtwork.discImageUrl),
-    ]).then(([coverImg, discImg]) => {
-      applyTextures(coverImg, discImg);
+      loadOptionalImage(customArtwork.backImageUrl),
+      loadOptionalImage(customArtwork.insideImageUrl),
+    ]).then(([coverImg, discImg, backImg, insideImg]) => {
+      applyTextures(coverImg, discImg, backImg, insideImg);
     });
 
     return () => {

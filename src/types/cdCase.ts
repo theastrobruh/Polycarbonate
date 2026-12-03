@@ -51,6 +51,11 @@ export interface AlbumPreset {
   defaultDiscFinish: DiscFinish;
   coverImageUrl?: string | null;
   discImageUrl?: string | null;
+  backImageUrl?: string | null;
+  insideImageUrl?: string | null;
+  discImageOffsetX?: number;
+  discImageOffsetY?: number;
+  discImageScale?: number;
   audioFileUrl?: string | null;
   audioFileName?: string | null;
   isCustom?: boolean;
@@ -72,6 +77,8 @@ export interface CustomArtworkState {
   label: string;
   coverImageUrl: string | null;
   discImageUrl?: string | null;
+  backImageUrl?: string | null;
+  insideImageUrl?: string | null;
   audioFileUrl: string | null;
   audioFileName: string | null;
 }

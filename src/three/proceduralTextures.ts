@@ -1373,7 +1373,8 @@ export function createInnerBookletTexture(
   album: AlbumPreset,
   custom: CustomArtworkState,
   maxAnisotropy: number,
-  caseFormat: CaseFormat = album.caseFormat
+  caseFormat: CaseFormat = album.caseFormat,
+  customInsideImg: HTMLImageElement | null = null
 ): THREE.CanvasTexture {
   const isDvd = caseFormat === 'dvd';
   const isBd = caseFormat === 'bluray';
@@ -1383,6 +1384,24 @@ export function createInnerBookletTexture(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
+
+  if (customInsideImg) {
+    const imgRatio = customInsideImg.width / customInsideImg.height;
+    const targetRatio = w / h;
+    let sx = 0,
+      sy = 0,
+      sw = customInsideImg.width,
+      sh = customInsideImg.height;
+    if (imgRatio > targetRatio) {
+      sw = customInsideImg.height * targetRatio;
+      sx = (customInsideImg.width - sw) / 2;
+    } else {
+      sh = customInsideImg.width / targetRatio;
+      sy = (customInsideImg.height - sh) / 2;
+    }
+    ctx.drawImage(customInsideImg, sx, sy, sw, sh, 0, 0, w, h);
+    return applyTextureDefaults(new THREE.CanvasTexture(canvas), maxAnisotropy, true);
+  }
 
   const isDark = album.artworkStyle === 'nocturne' || album.id === 'tribute-james-russell';
   const bg = isDark ? '#101420' : '#F8F6F2';
@@ -1475,7 +1494,8 @@ export function createBackInlayTexture(
   custom: CustomArtworkState,
   maxAnisotropy: number,
   caseFormat: CaseFormat = album.caseFormat,
-  discType: CdDiscType = album.discType
+  discType: CdDiscType = album.discType,
+  customBackImg: HTMLImageElement | null = null
 ): THREE.CanvasTexture {
   const isDvd = caseFormat === 'dvd';
   const isBd = caseFormat === 'bluray';
@@ -1489,10 +1509,15 @@ export function createBackInlayTexture(
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  const isDark = album.artworkStyle === 'nocturne' || isBd || isDvd || album.id === 'tribute-james-russell';
+  const isDark =
+    Boolean(customBackImg) ||
+    album.artworkStyle === 'nocturne' ||
+    isBd ||
+    isDvd ||
+    album.id === 'tribute-james-russell';
   const bg = isBd ? '#0A1224' : isDark ? '#0B0F19' : '#F4F1EC';
   const fg = isDark ? '#F8FAFC' : '#18181B';
-  const muted = isDark ? 'rgba(248,250,252,0.68)' : 'rgba(24,24,27,0.62)';
+  const muted = isDark ? 'rgba(248,250,252,0.78)' : 'rgba(24,24,27,0.62)';
 
   const title = custom.title.trim() || album.title;
   const artist = custom.artist.trim() || album.artist;
@@ -1501,6 +1526,25 @@ export function createBackInlayTexture(
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
+
+  if (customBackImg) {
+    const imgRatio = customBackImg.width / customBackImg.height;
+    const targetRatio = w / h;
+    let sx = 0,
+      sy = 0,
+      sw = customBackImg.width,
+      sh = customBackImg.height;
+    if (imgRatio > targetRatio) {
+      sw = customBackImg.height * targetRatio;
+      sx = (customBackImg.width - sw) / 2;
+    } else {
+      sh = customBackImg.width / targetRatio;
+      sy = (customBackImg.height - sh) / 2;
+    }
+    ctx.drawImage(customBackImg, sx, sy, sw, sh, 0, 0, w, h);
+    ctx.fillStyle = 'rgba(6, 8, 14, 0.52)';
+    ctx.fillRect(0, 0, w, h);
+  }
 
   // Top accent banner
   ctx.fillStyle = isBd ? '#1D4ED8' : album.accentColor;
@@ -1808,7 +1852,13 @@ export function createDiscLabelTexture(
       sh = customDiscImg.width;
       sy = (customDiscImg.height - sh) / 2;
     }
-    ctx.drawImage(customDiscImg, sx, sy, sw, sh, 0, 0, size, size);
+    const scale = album.discImageScale ?? 1;
+    const offsetX = (album.discImageOffsetX ?? 0) * size;
+    const offsetY = (album.discImageOffsetY ?? 0) * size;
+    const drawSize = size * scale;
+    const dx = (size - drawSize) / 2 + offsetX;
+    const dy = (size - drawSize) / 2 + offsetY;
+    ctx.drawImage(customDiscImg, sx, sy, sw, sh, dx, dy, drawSize, drawSize);
     ctx.restore();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.45)';

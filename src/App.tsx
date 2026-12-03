@@ -118,6 +118,8 @@ export default function App() {
       label: activeAlbum.label,
       coverImageUrl: activeAlbum.coverImageUrl ?? null,
       discImageUrl: activeAlbum.discImageUrl ?? null,
+      backImageUrl: activeAlbum.backImageUrl ?? null,
+      insideImageUrl: activeAlbum.insideImageUrl ?? null,
       audioFileUrl: activeAlbum.audioFileUrl ?? null,
       audioFileName: activeAlbum.audioFileName ?? null,
     }),
