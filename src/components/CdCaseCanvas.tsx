@@ -982,8 +982,8 @@ export function CdCaseCanvas({
     if (!h) return;
     const envTheme = ENVIRONMENT_THEMES[state.environment];
     h.scene.background = envTheme.bg !== null ? new THREE.Color(envTheme.bg) : null;
-    if (envTheme.fog !== null) {
-      h.scene.fog = new THREE.FogExp2(envTheme.fog, 0.015);
+    if (envTheme.useFog && envTheme.bg !== null) {
+      h.scene.fog = new THREE.FogExp2(envTheme.bg, 0.015);
     } else {
       h.scene.fog = null;
     }
