@@ -1452,7 +1452,8 @@ export function createInnerBookletTexture(
       ctx.fillText(k, mx, my);
       ctx.font = '500 22px "DM Sans", sans-serif';
       ctx.fillStyle = fg;
-      ctx.fillText(truncateText(ctx, v, 390), mx, my + 28);
+      const valLine = wrapTextLines(ctx, v, 390, 1)[0] ?? '';
+      ctx.fillText(valLine, mx, my + 28);
     });
 
     const notesY = metaY + 250;
@@ -1467,14 +1468,16 @@ export function createInnerBookletTexture(
     ctx.fillText('LINER NOTES', 88, notesY + 8);
     ctx.font = '400 21px "DM Sans", sans-serif';
     ctx.fillStyle = fg;
-    wrapText(ctx, album.linerNote, 88, notesY + 46, w - 176, 32, 6);
+    const noteLines = wrapTextLines(ctx, album.linerNote, w - 176, 6);
+    noteLines.forEach((line, idx) => ctx.fillText(line, 88, notesY + 46 + idx * 32));
 
     ctx.font = '600 17px "JetBrains Mono", monospace';
     ctx.fillStyle = muted;
     ctx.fillText('CREDITS', 88, h - 160);
     ctx.font = '400 19px "DM Sans", sans-serif';
     ctx.fillStyle = muted;
-    wrapText(ctx, album.credits, 88, h - 126, w - 176, 28, 3);
+    const creditLines = wrapTextLines(ctx, album.credits, w - 176, 3);
+    creditLines.forEach((line, idx) => ctx.fillText(line, 88, h - 126 + idx * 28));
 
     return applyTextureDefaults(new THREE.CanvasTexture(canvas), maxAnisotropy, true);
   }
