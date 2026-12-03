@@ -34,7 +34,7 @@ const WELCOME_STORAGE_KEY = 'polycarbonate_welcome_dismissed_v1';
 
 const ECOSYSTEM_LINKS = {
   github: 'https://github.com/theAstroBruh',
-  astroOs: 'https://theastrobruh.github.io/Astro.Studio/',
+  astroOs: 'https://theastrobruh.github.io/the.astro.os/',
   kofi: 'https://ko-fi.com/theastrobruh',
 } as const;
 
@@ -618,7 +618,8 @@ export default function App() {
               target="_blank"
               rel="noopener noreferrer"
               title="GitHub — theAstroBruh"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.96] ${
+              aria-label="GitHub"
+              className={`w-7 h-7 inline-flex items-center justify-center rounded-lg transition-all duration-200 active:scale-[0.96] ${
                 isLightUi
                   ? 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-900/6'
                   : 'text-zinc-300 hover:text-white hover:bg-white/10'
@@ -627,15 +628,15 @@ export default function App() {
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
                 <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18.92-.26 1.91-.38 2.9-.39.98.01 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
               </svg>
-              <span>GitHub</span>
             </a>
 
             <a
               href={ECOSYSTEM_LINKS.astroOs}
               target="_blank"
               rel="noopener noreferrer"
-              title="Open the.astro.os / Astro.Studio"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.96] ${
+              title="Open the.astro.os"
+              aria-label="the.astro.os"
+              className={`w-7 h-7 inline-flex items-center justify-center rounded-lg transition-all duration-200 active:scale-[0.96] ${
                 isLightUi
                   ? 'text-zinc-600 hover:text-sky-700 hover:bg-sky-500/10'
                   : 'text-zinc-300 hover:text-sky-300 hover:bg-sky-400/12'
@@ -645,7 +646,6 @@ export default function App() {
                 <circle cx="12" cy="12" r="4" />
                 <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-24 12 12)" />
               </svg>
-              <span className="font-mono text-[10.5px]">the.astro.os</span>
             </a>
 
             <a
@@ -653,7 +653,8 @@ export default function App() {
               target="_blank"
               rel="noopener noreferrer"
               title="Support on Ko-Fi"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.96] ${
+              aria-label="Ko-Fi"
+              className={`w-7 h-7 inline-flex items-center justify-center rounded-lg transition-all duration-200 active:scale-[0.96] ${
                 isLightUi
                   ? 'text-zinc-600 hover:text-rose-600 hover:bg-rose-500/10'
                   : 'text-zinc-300 hover:text-rose-300 hover:bg-rose-400/12'
@@ -664,7 +665,6 @@ export default function App() {
                 <path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z" />
                 <path d="M10.5 11.4c-.5-.8-1.8-.7-2 .3-.2.9.8 1.9 2 2.8 1.2-.9 2.2-1.9 2-2.8-.2-1-1.5-1.1-2-.3Z" fill="currentColor" stroke="none" />
               </svg>
-              <span>Ko-Fi</span>
             </a>
           </nav>
         </div>
