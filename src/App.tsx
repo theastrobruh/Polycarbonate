@@ -428,6 +428,8 @@ export default function App() {
         ...prev,
         isPlaying: nextPlay,
         lidOpen: nextPlay ? true : prev.lidOpen,
+        discEjected: nextPlay,
+        discFlipped: nextPlay ? prev.discFlipped : false,
       };
     });
   }, [activeAlbum, customArtwork.audioFileUrl]);
@@ -441,6 +443,7 @@ export default function App() {
         currentTrackIndex: index,
         isPlaying: true,
         lidOpen: true,
+        discEjected: true,
       }));
     },
     [activeAlbum, customArtwork.audioFileUrl]
