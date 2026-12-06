@@ -444,6 +444,32 @@ export function CdCaseCanvas({
     const starPoints = new THREE.Points(starGeo, starMat);
     starPoints.visible = false;
     scene.add(starPoints);
+
+    // Shooting stars pool (active only while music plays)
+    const shootingStars = Array.from({ length: 6 }, () => {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(-0.7, 0.25, 0),
+      ]);
+      const mat = new THREE.LineBasicMaterial({
+        color: new THREE.Color('#ffffff'),
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const line = new THREE.Line(geo, mat);
+      line.visible = false;
+      scene.add(line);
+      return {
+        line,
+        mat,
+        active: false,
+        life: 0,
+        maxLife: 0.7,
+        vel: new THREE.Vector3(),
+      };
+    });
     scene.add(rig.root);
 
     if (!isSoftwareGl) {
@@ -668,6 +694,37 @@ export function CdCaseCanvas({
           .lerp(new THREE.Color(albumRef.current.accentColor), 0.25 + energy * 0.5);
         starPoints.rotation.y += delta * (0.06 + energy * 0.28);
         starPoints.rotation.x += delta * (0.02 + energy * 0.1);
+      }
+
+      // Update shooting stars
+      for (const st of shootingStars) {
+        if (!st.active) {
+          if (s.isPlaying && Math.random() < delta * (0.55 + energy * 2.2)) {
+            st.active = true;
+            st.life = 0;
+            st.maxLife = 0.45 + Math.random() * 0.45;
+            const sx = (Math.random() - 0.3) * 6.5;
+            const sy = 1.2 + Math.random() * 2.8;
+            const sz = -2.2 - Math.random() * 2.8;
+            st.line.position.set(sx, sy, sz);
+            st.vel.set(-(4.5 + Math.random() * 3.5), -(1.4 + Math.random() * 1.4), 0.3);
+            st.mat.color
+              .set('#ffffff')
+              .lerp(new THREE.Color(albumRef.current.secondaryColor), 0.35 + energy * 0.4);
+            st.line.visible = true;
+          }
+          continue;
+        }
+        st.life += delta;
+        if (st.life >= st.maxLife || !s.isPlaying) {
+          st.active = false;
+          st.line.visible = false;
+          st.mat.opacity = 0;
+          continue;
+        }
+        st.line.position.addScaledVector(st.vel, delta);
+        const progress = st.life / st.maxLife;
+        st.mat.opacity = Math.sin(progress * Math.PI) * (0.65 + energy * 0.35);
       }
       const bobTarget = s.isPlaying && !prefersReducedMotion ? Math.sin(tSec * 1.65) * 0.036 : 0;
       const swayZTarget = s.isPlaying && !prefersReducedMotion ? Math.cos(tSec * 1.15) * 0.014 : 0;
@@ -1072,21 +1129,24 @@ export function CdCaseCanvas({
     const h = sceneHandlesRef.current;
     if (!h) return;
     if (state.discOnly) {
-      const keepVisible = new Set<THREE.Object3D>([h.rig.discPivot, h.rig.contactShadow]);
-      let p: THREE.Object3D | null = h.rig.discPivot.parent;
+      h.rig.root.traverse((obj) => {
+        if (obj !== h.rig.root) {
+          obj.visible = false;
+        }
+      });
+      let p: THREE.Object3D | null = h.rig.discPivot;
       while (p && p !== h.rig.root) {
-        keepVisible.add(p);
+        p.visible = true;
         p = p.parent;
       }
-      h.rig.root.children.forEach((child) => {
-        child.visible = keepVisible.has(child);
+      h.rig.discPivot.traverse((obj) => {
+        obj.visible = true;
       });
-      h.rig.lidPivot.visible = false;
+      h.rig.contactShadow.visible = true;
     } else {
-      h.rig.root.children.forEach((child) => {
-        child.visible = true;
+      h.rig.root.traverse((obj) => {
+        obj.visible = true;
       });
-      h.rig.lidPivot.visible = true;
       h.rig.applyFormatAndDiscType(state.caseFormat, state.discType);
     }
     h.wakeLoop();

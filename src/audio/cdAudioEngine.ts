@@ -35,6 +35,7 @@ export class CdAudioEngine {
   private mediaSource: MediaElementAudioSourceNode | null = null;
   private customUrl: string | null = null;
   private playbackToken = 0;
+  private playbackRate = 1;
 
   private ensureContext(): AudioContext {
     if (!this.ctx) {
@@ -258,6 +259,7 @@ export class CdAudioEngine {
       this.audioEl.onerror = fallbackToSynth;
       this.audioEl.src = customAudioUrl;
       this.audioEl.currentTime = 0;
+      this.audioEl.playbackRate = this.playbackRate;
       this.audioEl.play().catch(fallbackToSynth);
       return;
     }
@@ -470,6 +472,19 @@ export class CdAudioEngine {
       return { current: this.audioEl.currentTime, duration: this.audioEl.duration };
     }
     return null;
+  }
+
+  public seek(seconds: number) {
+    if (this.audioEl && Number.isFinite(seconds)) {
+      this.audioEl.currentTime = Math.max(0, seconds);
+    }
+  }
+
+  public setPlaybackRate(rate: number) {
+    this.playbackRate = rate;
+    if (this.audioEl) {
+      this.audioEl.playbackRate = rate;
+    }
   }
 
   public dispose() {

@@ -4,7 +4,12 @@ import {
   Disc3,
   FlipHorizontal2,
   HelpCircle,
+  Pause,
+  Play,
   RectangleVertical,
+  Shuffle,
+  SkipBack,
+  SkipForward,
   Square,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -69,6 +74,8 @@ export default function App() {
   const [hudHidden, setHudHidden] = useState(false);
   const [tributeOpen, setTributeOpen] = useState(false);
   const [appReady, setAppReady] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(WELCOME_STORAGE_KEY) !== 'true';
@@ -403,6 +410,7 @@ export default function App() {
         ...prev,
         currentTrackIndex: index,
         isPlaying: true,
+        lidOpen: true,
       }));
     },
     [activeAlbum, customArtwork.audioFileUrl]
@@ -859,7 +867,7 @@ export default function App() {
         <span>Click lid or disc to interact</span>
       </div>
 
-      {/* Now Playing Floating Pill */}
+      {/* Now Playing Floating Player */}
       <AnimatePresence>
         {!hudHidden && effectiveState.isPlaying && (
           <motion.div
@@ -868,29 +876,148 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-            className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-2xl border backdrop-blur-md pointer-events-none ${
+            className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-1.5 px-4 py-2.5 rounded-2xl border backdrop-blur-md w-[min(92vw,420px)] ${
               isLightUi
-                ? 'bg-white/90 border-zinc-900/12 text-zinc-900 shadow-lg'
-                : 'bg-[#0c0f17]/88 border-white/12 text-white shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                ? 'bg-white/92 border-zinc-900/12 text-zinc-900 shadow-lg'
+                : 'bg-[#0c0f17]/90 border-white/12 text-white shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
             }`}
           >
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
-            </span>
-            <div className="flex flex-col min-w-0 max-w-[220px] sm:max-w-[320px]">
-              <span className="text-xs font-semibold truncate">
-                {activeAlbum.tracks[effectiveState.currentTrackIndex]?.title ?? activeAlbum.title}
-              </span>
-              <span className={`text-[10px] truncate ${isLightUi ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                {activeAlbum.artist} · {activeAlbum.title}
-              </span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-semibold truncate">
+                    {activeAlbum.tracks[effectiveState.currentTrackIndex]?.title ?? activeAlbum.title}
+                  </span>
+                  <span className={`text-[10px] truncate ${isLightUi ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                    {activeAlbum.artist} · {activeAlbum.title}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShuffle((s) => !s)}
+                  title="Shuffle"
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    shuffle
+                      ? 'text-cyan-400 bg-cyan-500/15'
+                      : isLightUi
+                        ? 'text-zinc-500 hover:text-zinc-900'
+                        : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrevTrack}
+                  title="Previous track"
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    isLightUi ? 'text-zinc-600 hover:text-zinc-950' : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <SkipBack className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  title={effectiveState.isPlaying ? 'Pause' : 'Play'}
+                  className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 transition-colors cursor-pointer"
+                >
+                  {effectiveState.isPlaying ? (
+                    <Pause className="w-3.5 h-3.5" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (shuffle && activeAlbum.tracks.length > 1) {
+                      let next = Math.floor(Math.random() * activeAlbum.tracks.length);
+                      if (next === effectiveState.currentTrackIndex) {
+                        next = (next + 1) % activeAlbum.tracks.length;
+                      }
+                      handleSelectTrack(next);
+                    } else {
+                      handleNextTrack();
+                    }
+                  }}
+                  title="Next track"
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    isLightUi ? 'text-zinc-600 hover:text-zinc-950' : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <SkipForward className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleDiscOnly}
+                  title={effectiveState.discOnly ? 'Show Case' : 'Disc Only'}
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    effectiveState.discOnly
+                      ? 'text-cyan-400 bg-cyan-500/15'
+                      : isLightUi
+                        ? 'text-zinc-500 hover:text-zinc-900'
+                        : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Disc3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const rates = [1, 1.25, 1.5, 0.75];
+                    const nextRate = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
+                    setPlaybackRate(nextRate);
+                    audioEngineRef.current?.setPlaybackRate(nextRate);
+                  }}
+                  title="Playback speed"
+                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono border transition-colors cursor-pointer ${
+                    isLightUi
+                      ? 'border-zinc-900/15 text-zinc-700 hover:bg-zinc-100'
+                      : 'border-white/15 text-zinc-300 hover:bg-white/10'
+                  }`}
+                >
+                  {playbackRate}x
+                </button>
+              </div>
             </div>
-            {activeAlbum.tracks[effectiveState.currentTrackIndex]?.duration && (
-              <span className={`text-[10px] font-mono pl-2 border-l ${isLightUi ? 'border-zinc-900/10 text-zinc-500' : 'border-white/10 text-zinc-400'}`}>
-                {activeAlbum.tracks[effectiveState.currentTrackIndex]?.duration}
-              </span>
-            )}
+
+            {(() => {
+              const totalSec = activeAlbum.tracks[effectiveState.currentTrackIndex]?.seconds ?? 180;
+              const currentSec = Math.min(totalSec, Math.max(0, effectiveState.trackProgress));
+              const fmt = (s: number) =>
+                `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+              return (
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-mono w-9 ${isLightUi ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                    {fmt(currentSec)}
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={totalSec}
+                    step={0.5}
+                    value={currentSec}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      audioEngineRef.current?.seek(val);
+                      setState((prev) => ({ ...prev, trackProgress: val }));
+                    }}
+                    className="flex-1 h-1 accent-cyan-400 cursor-pointer"
+                  />
+                  <span className={`text-[10px] font-mono w-9 text-right ${isLightUi ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                    {fmt(totalSec)}
+                  </span>
+                </div>
+              );
+            })()}
           </motion.div>
         )}
       </AnimatePresence>
