@@ -67,7 +67,7 @@ export default function App() {
   const [customAlbums, setCustomAlbums] = useState<AlbumPreset[]>(() => loadSavedCustomCds());
   const allAlbums = useMemo(() => [...ALBUM_PRESETS, ...customAlbums], [customAlbums]);
 
-  const [selectedAlbumId, setSelectedAlbumId] = useState<string>(ALBUM_PRESETS[0].id);
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string>('theastrobruh-thinking-on-u');
   const [publicPreviewAlbum, setPublicPreviewAlbum] = useState<AlbumPreset | null>(null);
   const [activeDrawer, setActiveDrawer] = useState<StudioDrawerTab>(null);
   const [draftPreviewAlbum, setDraftPreviewAlbum] = useState<AlbumPreset | null>(null);
@@ -191,6 +191,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!state.isPlaying) return;
+    const id = window.setInterval(() => {
+      const progress = audioEngineRef.current?.getCustomAudioProgress();
+      setState((prev) => {
+        if (!prev.isPlaying) return prev;
+        if (progress) {
+          return { ...prev, trackProgress: progress.current };
+        }
+        return { ...prev, trackProgress: prev.trackProgress + 0.25 * playbackRate };
+      });
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [state.isPlaying, playbackRate]);
+
+  useEffect(() => {
     const engine = audioEngineRef.current;
     return () => {
       engine?.dispose();
@@ -204,6 +219,21 @@ export default function App() {
     const timer = window.setTimeout(() => setAppReady(true), 2200);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!state.isPlaying) return;
+    const id = window.setInterval(() => {
+      const progress = audioEngineRef.current?.getCustomAudioProgress();
+      setState((prev) => {
+        if (!prev.isPlaying) return prev;
+        if (progress) {
+          return { ...prev, trackProgress: progress.current };
+        }
+        return { ...prev, trackProgress: prev.trackProgress + 0.25 * playbackRate };
+      });
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [state.isPlaying, playbackRate]);
 
   useEffect(() => {
     const engine = audioEngineRef.current;

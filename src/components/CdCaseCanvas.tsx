@@ -447,12 +447,13 @@ export function CdCaseCanvas({
 
     // Shooting stars pool (active only while music plays)
     const shootingStars = Array.from({ length: 6 }, () => {
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(-0.7, 0.25, 0),
-      ]);
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array([0, 0, 0, -1, 0, 0]);
+      const colors = new Float32Array([1, 1, 1, 0, 0, 0]);
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       const mat = new THREE.LineBasicMaterial({
-        color: new THREE.Color('#ffffff'),
+        vertexColors: true,
         transparent: true,
         opacity: 0,
         blending: THREE.AdditiveBlending,
@@ -463,6 +464,7 @@ export function CdCaseCanvas({
       scene.add(line);
       return {
         line,
+        geo,
         mat,
         active: false,
         life: 0,
@@ -724,7 +726,14 @@ export function CdCaseCanvas({
         }
         st.line.position.addScaledVector(st.vel, delta);
         const progress = st.life / st.maxLife;
-        st.mat.opacity = Math.sin(progress * Math.PI) * (0.65 + energy * 0.35);
+        const fade = Math.sin(progress * Math.PI);
+        st.mat.opacity = fade * (0.75 + energy * 0.25);
+
+        const tailLen = (0.45 + energy * 0.55) * fade;
+        const posAttr = st.geo.getAttribute('position') as THREE.BufferAttribute;
+        const dir = st.vel.clone().normalize().multiplyScalar(-tailLen);
+        posAttr.setXYZ(1, dir.x, dir.y, dir.z);
+        posAttr.needsUpdate = true;
       }
       const bobTarget = s.isPlaying && !prefersReducedMotion ? Math.sin(tSec * 1.65) * 0.036 : 0;
       const swayZTarget = s.isPlaying && !prefersReducedMotion ? Math.cos(tSec * 1.15) * 0.014 : 0;

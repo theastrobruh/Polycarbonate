@@ -251,6 +251,7 @@ export function SideControls({
 }: SideControlsProps) {
   const [mobileAudioSheetOpen, setMobileAudioSheetOpen] = useState(false);
 
+  const [collectionView, setCollectionView] = useState<'list' | 'grid' | 'large'>('list');
   const [leftCollapsed, setLeftCollapsed] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 1180 : false
   );
@@ -662,9 +663,91 @@ export function SideControls({
     if (activeDrawer === 'editions') {
       return (
         <div className="space-y-2.5">
-          <div className="space-y-1.5 max-h-[300px] overflow-y-auto studio-scroll pr-1">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
+              View
+            </span>
+            <div className="flex items-center gap-1">
+              {(['list', 'grid', 'large'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setCollectionView(mode)}
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-medium capitalize transition-colors cursor-pointer ${
+                    collectionView === mode
+                      ? activeBtn
+                      : `${subtleBorder} border opacity-70 hover:opacity-100`
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className={
+              collectionView === 'grid'
+                ? 'grid grid-cols-2 gap-2 max-h-[300px] overflow-y-auto studio-scroll pr-1'
+                : 'space-y-2 max-h-[300px] overflow-y-auto studio-scroll pr-1'
+            }
+          >
             {albums.map((preset) => {
               const selected = preset.id === album.id;
+              const thumb = preset.coverImageUrl ? (
+                <img
+                  src={preset.coverImageUrl}
+                  alt={preset.title}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{
+                    background: `linear-gradient(135deg, ${preset.bgStart}, ${preset.bgEnd})`,
+                  }}
+                >
+                  <Disc3 className="w-4 h-4 opacity-80" style={{ color: preset.accentColor }} />
+                </div>
+              );
+
+              if (collectionView === 'grid') {
+                return (
+                  <div
+                    key={preset.id}
+                    className={`group relative rounded-xl border overflow-hidden transition-all duration-200 ${
+                      selected ? activeBtn : `${subtleBorder} ${inactiveBtn}`
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectAlbum(preset.id)}
+                      className="w-full text-left cursor-pointer"
+                    >
+                      <div className="aspect-square w-full overflow-hidden bg-black/20">
+                        {thumb}
+                      </div>
+                      <div className="p-2">
+                        <p className="text-[11px] font-semibold truncate">{preset.title}</p>
+                        <p className="text-[10px] opacity-70 truncate">{preset.artist}</p>
+                      </div>
+                    </button>
+                    {preset.isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteCustomAlbum(preset.id)}
+                        title="Delete custom CD"
+                        aria-label={`Delete ${preset.title}`}
+                        className="absolute top-1.5 right-1.5 p-1 rounded bg-black/50 opacity-80 md:opacity-0 md:group-hover:opacity-100 hover:bg-red-500/80 text-white transition-opacity cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <div
                   key={preset.id}
@@ -675,23 +758,28 @@ export function SideControls({
                   <button
                     type="button"
                     onClick={() => onSelectAlbum(preset.id)}
-                    className="w-full text-left p-2.5 cursor-pointer"
+                    className={`w-full text-left cursor-pointer flex items-center gap-2.5 ${
+                      collectionView === 'large' ? 'p-2.5' : 'p-2'
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-0.5">
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/15"
-                          style={{ backgroundColor: preset.accentColor }}
-                        />
-                        <span className="text-xs font-semibold truncate">{preset.title}</span>
-                      </span>
-                      <span className="font-mono text-[10px] opacity-70 shrink-0">
-                        {preset.isCustom ? 'Custom' : preset.year}
-                      </span>
+                    <div
+                      className={`shrink-0 rounded-lg overflow-hidden ring-1 ring-white/10 ${
+                        collectionView === 'large' ? 'w-14 h-14' : 'w-10 h-10'
+                      }`}
+                    >
+                      {thumb}
                     </div>
-                    <p className="text-[11px] opacity-75 truncate pl-4.5">
-                      {preset.artist} · {preset.genre}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 mb-0.5">
+                        <span className="text-xs font-semibold truncate">{preset.title}</span>
+                        <span className="font-mono text-[10px] opacity-70 shrink-0">
+                          {preset.isCustom ? 'Custom' : preset.year}
+                        </span>
+                      </div>
+                      <p className="text-[11px] opacity-75 truncate">
+                        {preset.artist} · {preset.genre}
+                      </p>
+                    </div>
                   </button>
                   {preset.isCustom && (
                     <button
