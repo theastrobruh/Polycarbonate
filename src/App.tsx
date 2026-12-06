@@ -321,10 +321,8 @@ export default function App() {
         bookletOpen: nextOpen ? prev.bookletOpen : false,
         discEjected: nextOpen ? prev.discEjected : false,
         discFlipped: nextOpen ? prev.discFlipped : false,
-        cameraPreset: nextOpen ? 'open' : 'hero',
       };
     });
-    setCameraRequestTick((t) => t + 1);
   }, []);
 
   const handleToggleDiscEject = useCallback(() => {
@@ -342,10 +340,8 @@ export default function App() {
         lidOpen: nextEjected ? true : prev.lidOpen,
         discEjected: nextEjected,
         discFlipped: nextEjected ? prev.discFlipped : false,
-        cameraPreset: nextEjected ? 'disc' : 'open',
       };
     });
-    setCameraRequestTick((t) => t + 1);
   }, []);
 
   const handleToggleDiscFlip = useCallback(() => {
@@ -378,10 +374,8 @@ export default function App() {
         ...prev,
         lidOpen: true,
         bookletOpen: nextBooklet,
-        cameraPreset: 'open',
       };
     });
-    setCameraRequestTick((t) => t + 1);
   }, []);
 
   const handleTogglePlay = useCallback(() => {
