@@ -392,8 +392,8 @@ export function CdCaseCanvas({
     rig.contactShadow.visible = envTheme.shadowOpacity > 0;
     (rig.contactShadow.material as THREE.MeshBasicMaterial).opacity = envTheme.shadowOpacity;
 
-    // Audio-reactive Neon FX ring around the spinning disc
-    const neonRingGeo = new THREE.RingGeometry(1.22, 1.31, 96);
+    // Audio-reactive Neon FX double-ring around the spinning disc
+    const neonRingGeo = new THREE.RingGeometry(1.21, 1.26, 96);
     const neonRingMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(albumRef.current.accentColor),
       transparent: true,
@@ -405,6 +405,45 @@ export function CdCaseCanvas({
     const neonRing = new THREE.Mesh(neonRingGeo, neonRingMat);
     neonRing.position.set(0, 0, -0.008);
     rig.discPivot.add(neonRing);
+
+    const neonHaloGeo = new THREE.RingGeometry(1.24, 1.38, 96);
+    const neonHaloMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(albumRef.current.secondaryColor),
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const neonHalo = new THREE.Mesh(neonHaloGeo, neonHaloMat);
+    neonHalo.position.set(0, 0, -0.01);
+    rig.discPivot.add(neonHalo);
+
+    // Audio-reactive starfield particles (visible only while music is playing)
+    const starCount = 140;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 2.1 + Math.random() * 4.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPositions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: new THREE.Color('#ffffff'),
+      size: 0.045,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.visible = false;
+    scene.add(starPoints);
     scene.add(rig.root);
 
     if (!isSoftwareGl) {
@@ -596,18 +635,39 @@ export function CdCaseCanvas({
       // 4. Gentle Studio Levitation & Micro-Tilt when Active
       const tSec = currentNow * 0.001;
 
-      // Audio-reactive Loop Neon FX
+      // Audio-reactive Loop Neon FX & Starfield
       const energy = s.isPlaying ? (getAudioEnergy?.() ?? 0) : 0;
-      const targetNeonOpacity = s.isPlaying ? 0.24 + energy * 0.72 : 0;
-      neonRingMat.opacity += (targetNeonOpacity - neonRingMat.opacity) * Math.min(1, delta * 10);
+      const targetNeonOpacity = s.isPlaying ? 0.28 + energy * 0.68 : 0;
+      neonRingMat.opacity += (targetNeonOpacity - neonRingMat.opacity) * Math.min(1, delta * 9);
+      neonHaloMat.opacity += (targetNeonOpacity * 0.42 - neonHaloMat.opacity) * Math.min(1, delta * 7);
       neonRing.visible = neonRingMat.opacity > 0.005;
+      neonHalo.visible = neonHaloMat.opacity > 0.005;
       if (neonRing.visible) {
+        const pulseMix = 0.5 + 0.5 * Math.sin(tSec * 2.2);
         neonRingMat.color
           .set(albumRef.current.accentColor)
-          .lerp(new THREE.Color(albumRef.current.secondaryColor), 0.5 + 0.5 * Math.sin(tSec * 2.2));
-        const neonScale = 1 + energy * 0.085 + (s.isPlaying ? Math.sin(tSec * 4.5) * 0.012 : 0);
+          .lerp(new THREE.Color(albumRef.current.secondaryColor), pulseMix);
+        neonHaloMat.color
+          .set(albumRef.current.secondaryColor)
+          .lerp(new THREE.Color(albumRef.current.accentColor), pulseMix);
+        const neonScale = 1 + energy * 0.075 + (s.isPlaying ? Math.sin(tSec * 4.5) * 0.01 : 0);
+        const haloScale = 1 + energy * 0.14 + (s.isPlaying ? Math.cos(tSec * 3.1) * 0.018 : 0);
         neonRing.scale.set(neonScale, neonScale, 1);
+        neonHalo.scale.set(haloScale, haloScale, 1);
         neonRing.rotation.z += delta * (1.2 + energy * 4.0);
+        neonHalo.rotation.z -= delta * (0.7 + energy * 2.2);
+      }
+
+      const targetStarOpacity = s.isPlaying ? 0.35 + energy * 0.6 : 0;
+      starMat.opacity += (targetStarOpacity - starMat.opacity) * Math.min(1, delta * 5);
+      starPoints.visible = starMat.opacity > 0.008;
+      if (starPoints.visible) {
+        starMat.size = 0.036 + energy * 0.055;
+        starMat.color
+          .set('#ffffff')
+          .lerp(new THREE.Color(albumRef.current.accentColor), 0.25 + energy * 0.5);
+        starPoints.rotation.y += delta * (0.06 + energy * 0.28);
+        starPoints.rotation.x += delta * (0.02 + energy * 0.1);
       }
       const bobTarget = s.isPlaying && !prefersReducedMotion ? Math.sin(tSec * 1.65) * 0.036 : 0;
       const swayZTarget = s.isPlaying && !prefersReducedMotion ? Math.cos(tSec * 1.15) * 0.014 : 0;

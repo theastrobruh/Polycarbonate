@@ -562,7 +562,7 @@ export default function App() {
       <motion.header
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : -16 }}
-        transition={{ duration: 0.55, delay: appReady ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.85, delay: appReady ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3 border-b transition-colors ${headerClass}`}
       >
         {/* Subtle Astro.Studio prism horizon accent along header seam */}
@@ -860,10 +860,13 @@ export default function App() {
 
       {/* Discrete Bottom-Left Tribute to James T. Russell (1931–2026) */}
       {!hudHidden && (
-        <button
+        <motion.button
           type="button"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : 14 }}
+          transition={{ duration: 0.85, delay: appReady ? 0.36 : 0, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => setTributeOpen(true)}
-          className={`hidden md:inline-flex fixed bottom-3.5 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+          className={`hidden md:inline-flex fixed bottom-3.5 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-medium transition-colors duration-200 active:scale-[0.98] cursor-pointer ${
             isLightUi
               ? 'bg-white/95 text-zinc-700 border-zinc-900/12 hover:text-zinc-950 hover:border-zinc-900/25 shadow-sm'
               : 'bg-[#0c0f17]/95 text-zinc-300 border-white/12 hover:text-white hover:border-sky-300/25 shadow-[0_14px_34px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]'
@@ -871,7 +874,7 @@ export default function App() {
         >
           <Disc3 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>In Tribute: James T. Russell (1931–2026)</span>
-        </button>
+        </motion.button>
       )}
 
       <main className="w-full h-full">
@@ -890,7 +893,12 @@ export default function App() {
         />
       </main>
 
-      <SideControls
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : 18 }}
+        transition={{ duration: 0.9, delay: appReady ? 0.24 : 0, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <SideControls
         albums={allAlbums}
         album={activeAlbum}
         customArtwork={customArtwork}
@@ -940,6 +948,7 @@ export default function App() {
         }
         onExportSnapshot={handleExportSnapshot}
       />
+      </motion.div>
 
       <JamesRussellTributeModal
         open={tributeOpen}
