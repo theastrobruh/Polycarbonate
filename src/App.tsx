@@ -390,6 +390,7 @@ export default function App() {
       return {
         ...prev,
         isPlaying: nextPlay,
+        lidOpen: nextPlay ? true : prev.lidOpen,
       };
     });
   }, [activeAlbum, customArtwork.audioFileUrl]);
@@ -560,9 +561,9 @@ export default function App() {
       </AnimatePresence>
 
       <motion.header
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : -16 }}
-        transition={{ duration: 0.85, delay: appReady ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: -24 }}
+        animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : -24 }}
+        transition={{ type: 'spring', stiffness: 220, damping: 26, delay: appReady ? 0.08 : 0 }}
         className={`fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3 border-b transition-colors ${headerClass}`}
       >
         {/* Subtle Astro.Studio prism horizon accent along header seam */}
@@ -858,13 +859,49 @@ export default function App() {
         <span>Click lid or disc to interact</span>
       </div>
 
+      {/* Now Playing Floating Pill */}
+      <AnimatePresence>
+        {!hudHidden && effectiveState.isPlaying && (
+          <motion.div
+            key="now-playing-pill"
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+            className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-2xl border backdrop-blur-md pointer-events-none ${
+              isLightUi
+                ? 'bg-white/90 border-zinc-900/12 text-zinc-900 shadow-lg'
+                : 'bg-[#0c0f17]/88 border-white/12 text-white shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+            }`}
+          >
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
+            </span>
+            <div className="flex flex-col min-w-0 max-w-[220px] sm:max-w-[320px]">
+              <span className="text-xs font-semibold truncate">
+                {activeAlbum.tracks[effectiveState.currentTrackIndex]?.title ?? activeAlbum.title}
+              </span>
+              <span className={`text-[10px] truncate ${isLightUi ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                {activeAlbum.artist} · {activeAlbum.title}
+              </span>
+            </div>
+            {activeAlbum.tracks[effectiveState.currentTrackIndex]?.duration && (
+              <span className={`text-[10px] font-mono pl-2 border-l ${isLightUi ? 'border-zinc-900/10 text-zinc-500' : 'border-white/10 text-zinc-400'}`}>
+                {activeAlbum.tracks[effectiveState.currentTrackIndex]?.duration}
+              </span>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Discrete Bottom-Left Tribute to James T. Russell (1931–2026) */}
       {!hudHidden && (
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : 14 }}
-          transition={{ duration: 0.85, delay: appReady ? 0.36 : 0, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, x: -28 }}
+          animate={{ opacity: appReady ? 1 : 0, x: appReady ? 0 : -28 }}
+          transition={{ type: 'spring', stiffness: 210, damping: 24, delay: appReady ? 0.28 : 0 }}
           onClick={() => setTributeOpen(true)}
           className={`hidden md:inline-flex fixed bottom-3.5 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-xl border text-[11px] font-medium transition-colors duration-200 active:scale-[0.98] cursor-pointer ${
             isLightUi
@@ -893,12 +930,8 @@ export default function App() {
         />
       </main>
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : 18 }}
-        transition={{ duration: 0.9, delay: appReady ? 0.24 : 0, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <SideControls
+      <SideControls
+        appReady={appReady}
         albums={allAlbums}
         album={activeAlbum}
         customArtwork={customArtwork}
@@ -948,7 +981,6 @@ export default function App() {
         }
         onExportSnapshot={handleExportSnapshot}
       />
-      </motion.div>
 
       <JamesRussellTributeModal
         open={tributeOpen}

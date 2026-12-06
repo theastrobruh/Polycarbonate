@@ -420,7 +420,7 @@ export function CdCaseCanvas({
     rig.discPivot.add(neonHalo);
 
     // Audio-reactive starfield particles (visible only while music is playing)
-    const starCount = 140;
+    const starCount = 420;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       const r = 2.1 + Math.random() * 4.2;
@@ -1052,10 +1052,9 @@ export function CdCaseCanvas({
     if (!h) return;
     const envTheme = ENVIRONMENT_THEMES[state.environment];
     h.scene.background = envTheme.bg !== null ? new THREE.Color(envTheme.bg) : null;
-    if (envTheme.useFog && envTheme.bg !== null) {
-      h.scene.fog = new THREE.FogExp2(envTheme.bg, 0.015);
-    } else {
-      h.scene.fog = null;
+    if (h.scene.fog instanceof THREE.FogExp2) {
+      h.scene.fog.color.setHex(envTheme.bg ?? 0x000000);
+      h.scene.fog.density = envTheme.useFog && envTheme.bg !== null ? 0.015 : 0;
     }
     h.rig.contactShadow.visible = envTheme.shadowOpacity > 0;
     (h.rig.contactShadow.material as THREE.MeshBasicMaterial).opacity = envTheme.shadowOpacity;
@@ -1073,15 +1072,21 @@ export function CdCaseCanvas({
     const h = sceneHandlesRef.current;
     if (!h) return;
     if (state.discOnly) {
+      const keepVisible = new Set<THREE.Object3D>([h.rig.discPivot, h.rig.contactShadow]);
+      let p: THREE.Object3D | null = h.rig.discPivot.parent;
+      while (p && p !== h.rig.root) {
+        keepVisible.add(p);
+        p = p.parent;
+      }
       h.rig.root.children.forEach((child) => {
-        if (child !== h.rig.discPivot && child !== h.rig.contactShadow) {
-          child.visible = false;
-        }
+        child.visible = keepVisible.has(child);
       });
+      h.rig.lidPivot.visible = false;
     } else {
       h.rig.root.children.forEach((child) => {
         child.visible = true;
       });
+      h.rig.lidPivot.visible = true;
       h.rig.applyFormatAndDiscType(state.caseFormat, state.discType);
     }
     h.wakeLoop();

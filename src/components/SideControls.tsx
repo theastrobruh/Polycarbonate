@@ -62,6 +62,7 @@ import {
 export type StudioDrawerTab = 'materials' | 'editions' | 'archive' | 'create' | null;
 
 interface SideControlsProps {
+  appReady?: boolean;
   albums: AlbumPreset[];
   album: AlbumPreset;
   customArtwork: CustomArtworkState;
@@ -246,6 +247,7 @@ export function SideControls({
   onDeleteCustomAlbum,
   onToggleSoundFx,
   onExportSnapshot,
+  appReady = true,
 }: SideControlsProps) {
   const [mobileAudioSheetOpen, setMobileAudioSheetOpen] = useState(false);
 
@@ -1241,8 +1243,11 @@ export function SideControls({
       {/* ========================================================================
           DESKTOP & TABLET LEFT RAIL: Slim, Collapsible & Individually Foldable
          ======================================================================== */}
-      <aside
+      <motion.aside
         aria-label="CD Case Controls"
+        initial={{ opacity: 0, x: -44 }}
+        animate={{ opacity: appReady ? 1 : 0, x: appReady ? 0 : -44 }}
+        transition={{ type: 'spring', stiffness: 210, damping: 24, delay: appReady ? 0.16 : 0 }}
         className="hidden md:flex fixed left-3 lg:left-4 top-1/2 -translate-y-1/2 z-20 items-start gap-2"
       >
         {leftCollapsed ? (
@@ -1604,13 +1609,16 @@ export function SideControls({
             </motion.div>
           )}
         </AnimatePresence>
-      </aside>
+      </motion.aside>
 
       {/* ========================================================================
           DESKTOP & TABLET RIGHT RAIL: Slim, Collapsible Audio Dock & Card
          ======================================================================== */}
-      <aside
+      <motion.aside
         aria-label="Audio and Export Controls"
+        initial={{ opacity: 0, x: 44 }}
+        animate={{ opacity: appReady ? 1 : 0, x: appReady ? 0 : 44 }}
+        transition={{ type: 'spring', stiffness: 210, damping: 24, delay: appReady ? 0.22 : 0 }}
         className="hidden md:flex fixed right-3 lg:right-4 top-1/2 -translate-y-1/2 z-20 flex-col items-end gap-2"
       >
         {rightCollapsed ? (
@@ -1885,7 +1893,7 @@ export function SideControls({
             </button>
           </motion.div>
         )}
-      </aside>
+      </motion.aside>
 
       {/* ========================================================================
           MOBILE EDGE RAILS (< 768px): Unobstructed Center CD + Tactile CardGram Pills
