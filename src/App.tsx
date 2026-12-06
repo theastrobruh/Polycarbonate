@@ -7,7 +7,7 @@ import {
   RectangleVertical,
   Square,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CdAudioEngine } from './audio/cdAudioEngine';
 import { CdCaseCanvas } from './components/CdCaseCanvas';
@@ -68,6 +68,7 @@ export default function App() {
   const [draftPreviewAlbum, setDraftPreviewAlbum] = useState<AlbumPreset | null>(null);
   const [hudHidden, setHudHidden] = useState(false);
   const [tributeOpen, setTributeOpen] = useState(false);
+  const [appReady, setAppReady] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(WELCOME_STORAGE_KEY) !== 'true';
@@ -178,6 +179,11 @@ export default function App() {
   }
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setAppReady(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     const engine = audioEngineRef.current;
     return () => {
       engine?.dispose();
@@ -186,6 +192,11 @@ export default function App() {
 
   const activeTrackStreamUrl =
     activeAlbum.tracks[state.currentTrackIndex]?.streamUrl ?? customArtwork.audioFileUrl;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAppReady(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const engine = audioEngineRef.current;
@@ -527,10 +538,37 @@ export default function App() {
 
   return (
     <div className={`relative w-screen h-screen overflow-hidden select-none ${stageBgClass}`}>
+      <AnimatePresence>
+        {!appReady && (
+          <motion.div
+            key="polycarbonate-preloader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07090F] text-white"
+          >
+            <div className="relative flex items-center justify-center mb-5">
+              <div className="absolute w-24 h-24 rounded-full bg-cyan-500/20 blur-xl animate-pulse" />
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}
+                className="relative w-14 h-14 rounded-full border border-white/15 bg-white/5 flex items-center justify-center shadow-[0_0_30px_rgba(56,189,248,0.25)]"
+              >
+                <Disc3 className="w-7 h-7 text-cyan-400" />
+              </motion.div>
+            </div>
+            <h1 className="text-lg font-semibold tracking-tight text-white">Polycarbonate</h1>
+            <p className="mt-1 text-xs font-mono tracking-widest uppercase text-zinc-400">
+              Initializing WebGL Studio...
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: appReady ? 1 : 0, y: appReady ? 0 : -16 }}
+        transition={{ duration: 0.55, delay: appReady ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3 border-b transition-colors ${headerClass}`}
       >
         {/* Subtle Astro.Studio prism horizon accent along header seam */}
@@ -854,6 +892,7 @@ export default function App() {
             snapshotFnRef.current = fn;
           }}
           getAudioEnergy={() => audioEngineRef.current?.getAudioEnergy() ?? 0}
+          onSceneReady={() => setAppReady(true)}
         />
       </main>
 

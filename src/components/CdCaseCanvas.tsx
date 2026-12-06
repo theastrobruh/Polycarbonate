@@ -37,6 +37,7 @@ interface CdCaseCanvasProps {
   onPartClick: (part: 'lid' | 'disc' | 'booklet') => void;
   onRegisterSnapshotFn?: (fn: (() => string | null) | null) => void;
   getAudioEnergy?: () => number;
+  onSceneReady?: () => void;
 }
 
 const CAMERA_PRESETS: Record<
@@ -222,6 +223,7 @@ export function CdCaseCanvas({
   onPartClick,
   onRegisterSnapshotFn,
   getAudioEnergy,
+  onSceneReady,
 }: CdCaseCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -234,6 +236,9 @@ export function CdCaseCanvas({
 
   const albumRef = useRef(album);
   albumRef.current = album;
+  const onSceneReadyRef = useRef(onSceneReady);
+  onSceneReadyRef.current = onSceneReady;
+  const hasNotifiedReadyRef = useRef(false);
 
   const customRef = useRef(customArtwork);
   customRef.current = customArtwork;
@@ -282,7 +287,7 @@ export function CdCaseCanvas({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.98;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.75));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -861,6 +866,10 @@ export function CdCaseCanvas({
       old.label?.dispose();
 
       h.wakeLoop();
+      if (!hasNotifiedReadyRef.current) {
+        hasNotifiedReadyRef.current = true;
+        onSceneReadyRef.current?.();
+      }
     };
 
     const loadOptionalImage = (url: string | null | undefined): Promise<HTMLImageElement | null> =>
