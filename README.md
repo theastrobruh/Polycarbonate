@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💿 Polycarbonate
+<img src="public/assets/logo-animated.svg" alt="Polycarbonate Animated Logo" width="680" />
 
 > **Estudio interactivo 3D WebGL de discos ópticos y estuches (CD Jewel, Slimline, PSX, DVD, Blu-ray) con shader de difracción iridiscente, audio procedural, archivo de dominio público y plantillas de impresión.**
 
