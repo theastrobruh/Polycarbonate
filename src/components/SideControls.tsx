@@ -41,6 +41,10 @@ import {
   searchInternetArchivePublicCds,
 } from '../data/publicArchive';
 import {
+  downloadAlbumAudio,
+  downloadFullCdPack,
+} from '../utils/cdDownloader';
+import {
   downloadCoverPngTemplate,
   downloadDiscPngTemplate,
   downloadEditableSvgTemplate,
@@ -975,6 +979,45 @@ export function SideControls({
     if (activeDrawer === 'create') {
       return (
         <div className="space-y-3">
+          <label
+            className={`flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-dashed cursor-pointer transition-colors ${subtleBorder} hover:border-cyan-400/60 hover:bg-cyan-500/5`}
+          >
+            <span className="text-[11px] font-semibold text-cyan-400">
+              Quick Auto-Fill (Select Images + Audio)
+            </span>
+            <span className={`text-[10px] text-center ${mutedText}`}>
+              Drop or pick cover, disc art & MP3s together — auto-detected by name
+            </span>
+            <input
+              type="file"
+              multiple
+              accept="image/*,audio/*"
+              className="hidden"
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                if (files.length === 0) return;
+                for (const file of files) {
+                  const lower = file.name.toLowerCase();
+                  if (file.type.startsWith('image/')) {
+                    const url = URL.createObjectURL(file);
+                    if (lower.includes('disk') || lower.includes('disc')) {
+                      setDraftDiscUrl(url);
+                    } else {
+                      setDraftCoverUrl(url);
+                    }
+                  } else if (file.type.startsWith('audio/')) {
+                    const url = URL.createObjectURL(file);
+                    setDraftAudioUrl(url);
+                    setDraftAudioName(file.name);
+                    if (!draftTitle.trim() || draftTitle === 'Custom Optical Mix') {
+                      setDraftTitle(file.name.replace(/\.[^/.]+$/, ''));
+                    }
+                  }
+                }
+              }}
+            />
+          </label>
+
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
               <span className={`block text-[11px] font-medium mb-1 ${mutedText}`}>Title</span>
@@ -1966,6 +2009,27 @@ export function SideControls({
                   ) : (
                     <VolumeX className="w-3 h-3" />
                   )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1 pt-1">
+                <button
+                  type="button"
+                  onClick={() => void downloadAlbumAudio(album)}
+                  title="Download album audio tracks (MP3)"
+                  className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[10.5px] font-medium rounded-xl border whitespace-nowrap ${tactileBtnBase} ${subtleBorder} ${inactiveBtn}`}
+                >
+                  <Download className="w-3 h-3 shrink-0" />
+                  <span>Audio</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadFullCdPack(album)}
+                  title="Download audio, cover, disc art, back, inside & booklet"
+                  className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 text-[10.5px] font-medium rounded-xl border whitespace-nowrap ${tactileBtnBase} ${subtleBorder} ${inactiveBtn}`}
+                >
+                  <Download className="w-3 h-3 shrink-0" />
+                  <span>Full Pack</span>
                 </button>
               </div>
             </div>
