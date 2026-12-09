@@ -2071,6 +2071,32 @@ export function SideControls({
 
           <button
             type="button"
+            onClick={() => {
+              const order: StudioEnvironment[] = ['transparent', 'black', 'white', 'chroma'];
+              const next = order[(order.indexOf(state.environment) + 1) % order.length];
+              onEnvironmentChange(next);
+            }}
+            aria-label={`Background: ${state.environment}`}
+            title={`Background: ${state.environment}`}
+            className={`w-11 h-11 flex items-center justify-center rounded-xl border ${tactileBtnBase} border-transparent ${inactiveBtn}`}
+          >
+            <span
+              className="w-4 h-4 rounded-full ring-1 ring-white/30"
+              style={{
+                background:
+                  state.environment === 'transparent'
+                    ? 'conic-gradient(#52525b 0 25%, #e4e4e7 0 50%, #52525b 0 75%, #e4e4e7 0)'
+                    : state.environment === 'black'
+                      ? '#0a0c12'
+                      : state.environment === 'white'
+                        ? '#f4f4f5'
+                        : '#00b140',
+              }}
+            />
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleDiscEject}
             aria-label={state.discEjected ? 'Seat Disc' : 'Eject Disc'}
             className={`w-11 h-11 flex items-center justify-center rounded-xl border ${tactileBtnBase} ${
